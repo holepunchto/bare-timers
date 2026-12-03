@@ -355,6 +355,9 @@ bare_timers_timeout(js_env_t *env, js_callback_info_t *info) {
 
   if (scheduler->closing) return NULL;
 
+  // The cached loop time is stale when JavaScript runs outside of the loop.
+  uv_update_time(scheduler->timer.loop);
+
   err = uv_timer_start(&scheduler->timer, bare_timers__on_timer, delay, 0);
   assert(err == 0);
 
