@@ -19,6 +19,7 @@ class Task {
     this._scheduler = scheduler
     this._callback = callback
     this._args = args
+    this._snapshot = binding.snapshot()
   }
 
   ref() {
@@ -249,7 +250,7 @@ class Scheduler {
       }
 
       try {
-        Reflect.apply(timeout._callback, null, timeout._args)
+        binding.run(timeout._snapshot, call, timeout)
       } catch (e) {
         caught = true
         err = e
@@ -294,7 +295,7 @@ class Scheduler {
       if ((immediate._state & REFED) !== 0) this._release()
 
       try {
-        Reflect.apply(immediate._callback, null, immediate._args)
+        binding.run(immediate._snapshot, call, immediate)
       } catch (e) {
         caught = true
         err = e
@@ -334,6 +335,10 @@ exports.clearImmediate = function clearImmediate(immediate) {
 exports.errors = errors
 
 exports.promises = require('./promises')
+
+function call(task) {
+  Reflect.apply(task._callback, null, task._args)
+}
 
 function validateCallback(callback) {
   if (typeof callback !== 'function') {

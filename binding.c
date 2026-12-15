@@ -416,6 +416,47 @@ bare_timers_stop(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
+bare_timers_snapshot(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  js_value_t *result;
+  err = js_get_continuation_snapshot(env, &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
+bare_timers_run(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 3;
+  js_value_t *argv[3];
+
+  err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
+  assert(err == 0);
+
+  if (!bare_timers__check_function(env, argv[1], "Callback must be a function")) return NULL;
+
+  js_continuation_scope_t *scope;
+  err = js_open_continuation_scope(env, argv[0], &scope);
+  if (err < 0) return NULL;
+
+  js_value_t *receiver;
+  err = js_get_undefined(env, &receiver);
+  assert(err == 0);
+
+  js_value_t *result;
+  err = js_call_function(env, receiver, argv[1], 1, &argv[2], &result);
+  if (err < 0) result = NULL;
+
+  err = js_close_continuation_scope(env, scope);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
 bare_timers_exports(js_env_t *env, js_value_t *exports) {
   int err;
 
@@ -434,6 +475,8 @@ bare_timers_exports(js_env_t *env, js_value_t *exports) {
   V("timeout", bare_timers_timeout)
   V("immediate", bare_timers_immediate)
   V("stop", bare_timers_stop)
+  V("snapshot", bare_timers_snapshot)
+  V("run", bare_timers_run)
 #undef V
 
   return exports;

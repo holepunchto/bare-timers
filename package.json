@@ -51,10 +51,11 @@
   },
   "homepage": "https://github.com/holepunchto/bare-timers#readme",
   "engines": {
-    "bare": ">=1.7.0"
+    "bare": ">=1.38.0"
   },
   "devDependencies": {
     "bare-abort-controller": "^1.0.0",
+    "bare-async-context": "^0.1.0",
     "brittle": "^3.1.1",
     "cmake-bare": "^1.1.6",
     "lunte": "^1.8.4",
