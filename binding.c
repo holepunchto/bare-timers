@@ -436,9 +436,11 @@ bare_timers_run(js_env_t *env, js_callback_info_t *info) {
   err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
   assert(err == 0);
 
+  if (!bare_timers__check_function(env, argv[1], "Callback must be a function")) return NULL;
+
   js_continuation_scope_t *scope;
   err = js_open_continuation_scope(env, argv[0], &scope);
-  assert(err == 0);
+  if (err < 0) return NULL;
 
   js_value_t *receiver;
   err = js_get_undefined(env, &receiver);
